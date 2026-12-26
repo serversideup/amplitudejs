@@ -74,13 +74,16 @@ import ContainerElements from "../visual/containerElements.js";
  */
 let AudioNavigation = (function() {
   /**
-   * Sets the next song
-   *
-   * @access public
-   * @param {boolean} [songEnded=false] If the song ended, this is set to true
-   * so we take into effect the repeat setting.
+   * Returns the song that next() will select without changing playback.
    */
-  function setNext(songEnded = false) {
+  function getNextSong() {
+    if (config.active_playlist == null || config.active_playlist == "") {
+      return resolveNext().nextSong;
+    }
+    return resolveNextPlaylist(config.active_playlist).nextSong;
+  }
+
+  function resolveNext() {
     /*
       Initializes the next index variable. This will be the
       index of the song that is next.
@@ -150,6 +153,19 @@ let AudioNavigation = (function() {
       }
     }
 
+    return { nextSong, nextIndex, endOfList };
+  }
+
+  /**
+   * Sets the next song
+   *
+   * @access public
+   * @param {boolean} [songEnded=false] If the song ended, this is set to true
+   * so we take into effect the repeat setting.
+   */
+  function setNext(songEnded = false) {
+    const { nextSong, nextIndex, endOfList } = resolveNext();
+
     /*
       Change the song after the next button has been pressed.
     */
@@ -183,14 +199,7 @@ let AudioNavigation = (function() {
     }
   }
 
-  /**
-   * Sets the next song in a playlist
-   *
-   * @param {string} playlist - The playlist being shuffled
-   * @param {boolean} [songEnded=false] - If the song ended, this is set to true
-   * so we take into effect the repeat setting.
-   */
-  function setNextPlaylist(playlist, songEnded = false) {
+  function resolveNextPlaylist(playlist) {
     /*
       Initializes the next index
     */
@@ -260,6 +269,19 @@ let AudioNavigation = (function() {
         nextSong = config.playlists[playlist].songs[nextIndex];
       }
     }
+
+    return { nextSong, nextIndex, endOfList };
+  }
+
+  /**
+   * Sets the next song in a playlist
+   *
+   * @param {string} playlist - The playlist being shuffled
+   * @param {boolean} [songEnded=false] - If the song ended, this is set to true
+   * so we take into effect the repeat setting.
+   */
+  function setNextPlaylist(playlist, songEnded = false) {
+    const { nextSong, nextIndex, endOfList } = resolveNextPlaylist(playlist);
 
     /*
       Sets the active playlist to the playlist we are on.
@@ -594,6 +616,7 @@ let AudioNavigation = (function() {
     Return the publically facing methods
   */
   return {
+    getNextSong: getNextSong,
     setNext: setNext,
     setNextPlaylist: setNextPlaylist,
     setPrevious: setPrevious,
