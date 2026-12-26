@@ -394,6 +394,33 @@ test("AmplitudeJS goes to the previous song in the playlist when shuffled", () =
   );
 });
 
+test("AmplitudeJS gets the next song without changing playback", () => {
+  config.callbacks.next = jest.fn();
+  const current = Amplitude.getActiveSongMetadata();
+
+  expect(Amplitude.getNextSong()).toBe(config.songs[1]);
+  expect(Amplitude.getActiveIndex()).toBe(0);
+  expect(Amplitude.getActiveSongMetadata()).toBe(current);
+  expect(config.callbacks.next).not.toHaveBeenCalled();
+
+  config.active_index = config.songs.length - 1;
+  expect(Amplitude.getNextSong()).toBe(config.songs[0]);
+  config.repeat_song = true;
+  expect(Amplitude.getNextSong()).toBe(config.songs[config.active_index]);
+});
+
+test("AmplitudeJS gets the next song in shuffle and playlist order", () => {
+  Amplitude.setShuffle(true);
+  expect(Amplitude.getNextSong()).toBe(config.shuffle_list[1]);
+
+  Amplitude.playPlaylistSongAtIndex(0, "emancipator");
+  const playlist = config.playlists.emancipator;
+  expect(Amplitude.getNextSong()).toBe(playlist.songs[1]);
+  Amplitude.setShufflePlaylist("emancipator", true);
+  expect(Amplitude.getNextSong()).toBe(playlist.shuffle_list[1]);
+  expect(playlist.active_index).toBe(0);
+});
+
 /**
  * Ensures that AmplitudeJS returns the songs in the config.
  */

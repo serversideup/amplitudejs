@@ -1387,6 +1387,7 @@ let Amplitude = (function() {
     getAnalyser: getAnalyser,
     next: next,
     prev: prev,
+    getNextSong: AudioNavigation.getNextSong,
     getSongs: getSongs,
     getSongsInPlaylist: getSongsInPlaylist,
     getSongsState: getSongsState,
